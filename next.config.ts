@@ -35,6 +35,10 @@ const config: NextConfig = {
         ],
       },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
+      { source: '/addins/excel/:path*', headers: [
+        { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' https://appsforoffice.microsoft.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self' https://*.office.com https://*.office365.com https://*.officeapps.live.com https://*.microsoft.com https://*.sharepoint.com https://*.cloud.microsoft" },
+        { key: 'Cache-Control', value: 'no-cache' },
+      ] },
     ];
   },
 };

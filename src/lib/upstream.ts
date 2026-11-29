@@ -5,7 +5,7 @@ import type { ModelCfg, Level } from './models';
 import { upstreamEffort } from './levels';
 import { tzOrDefault, TZ_HEADER } from './tz';
 import { isUnreachable } from './unavailable';
-import { PLAIN_DIALECT, type Dialect, type Memory, type QueueInfo } from './dialect';
+import { PLAIN_DIALECT, type ClientProfile, type Dialect, type Memory, type QueueInfo } from './dialect';
 import { modelKey } from './providers';
 import { brandText } from './brandCore';
 import { ext } from '@/ext';
@@ -18,7 +18,8 @@ export type ChatMsg = { role: 'user' | 'assistant' | 'system'; content: string |
 export type ToolCallDelta = { index: number; id?: string; type?: 'function'; function?: { name?: string; arguments?: string } };
 export type OaiMsg = { role: string } & Record<string, unknown>;
 export type AgentReq = { messages: OaiMsg[]; tools?: unknown[]; toolChoice?: unknown; parallelToolCalls?: boolean; maxTokens?: number;
-  header?: boolean };
+  header?: boolean;
+  profile?: ClientProfile | null };
 
 export type { Memory };
 const dialect = (): Dialect => ext.dialect ?? PLAIN_DIALECT;
@@ -234,7 +235,7 @@ async function* streamAgent(opts: { model: ModelCfg; level: Level; chatId: strin
     ...(tools ? { tools, ...(agent.toolChoice !== undefined ? { tool_choice: agent.toolChoice } : {}) } : {}),
     ...(tools && typeof agent.parallelToolCalls === 'boolean' ? { parallel_tool_calls: agent.parallelToolCalls } : {}),
     ...(agent.maxTokens ? { max_tokens: agent.maxTokens } : {}),
-    ...(opts.sources || opts.blocks?.length ? (D.body?.({ sources: !!opts.sources, blocks: opts.blocks }) ?? {}) : {}),
+    ...(opts.sources || opts.blocks?.length || agent.profile ? (D.body?.({ sources: !!opts.sources, blocks: opts.blocks, profile: agent.profile ?? null }) ?? {}) : {}),
   };
   let res: Response;
   try {

@@ -7,7 +7,7 @@ import { hour12Of } from '@/lib/hourFormat';
 import { Icon } from './Icon';
 import { Button, Field, Group, KSolo, Notice } from './Kit';
 
-export function LoginForm({ signupOpen, firstUser, support }: { signupOpen: boolean; firstUser: boolean; support?: { handle: string; email: string } }) {
+export function LoginForm({ signupOpen, firstUser, support, next }: { signupOpen: boolean; firstUser: boolean; support?: { handle: string; email: string }; next?: string | null }) {
   const t = useT();
   const [mode, setMode] = useState<'in' | 'up'>(firstUser ? 'up' : 'in');
   const [email, setEmail] = useState('');
@@ -35,7 +35,7 @@ export function LoginForm({ signupOpen, firstUser, support }: { signupOpen: bool
       const r = await fetch(mode === 'in' ? '/api/auth/login' : '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw, name, lang: t.lang, timezone: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } })() }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((j as { error?: string }).error ? errText(t.lang, (j as { error?: string }).error) : r.status === 401 ? t('e.badCreds') : t('auth.loginFail', { code: r.status }));
-      window.location.href = '/';
+      window.location.href = next ?? '/';
     } catch (x) { setErr((x as Error).message === 'Failed to fetch' ? t('common.noNet') : (x as Error).message); setBusy(false); }
   };
 
